@@ -24,6 +24,11 @@ contributed upstream.
 covers the build types. On Windows, the `build_windows` job of `.github/workflows/buildall.yml`
 is the shortest known-good recipe: Ninja generator, `-DCMAKE_BUILD_TYPE=Portable64`.
 
+The `*-win-clang` presets name no generator (add `-G Ninja`) and need an LLVM that this tree still
+builds with: 20.x, against the MSVC 14.44 STL of VS 2022. From LLVM 21 on, `_m_prefetch` is a
+builtin, which makes SDL 2.32.10's own `_m_prefetch` (`SDL_endian.h`) an error in C++; the 14.52 STL
+of VS 2026 rejects clang older than 22.
+
 ## Testing
 
 The test loop above exits with a non-zero status when a test fails or no test script was

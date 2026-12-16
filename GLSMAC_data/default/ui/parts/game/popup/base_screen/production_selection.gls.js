@@ -185,7 +185,7 @@ return {
 
 			let eta = '';
 			if (#is_defined(choice.cost)) {
-				let minerals_left = choice.cost - this.base.get('accumulated_minerals');
+				let minerals_left = this.p.game.get('f_base_get_production_cost')(choice) - this.base.get('accumulated_minerals');
 				if (minerals_left < 0) {
 					minerals_left = 0;
 				}

@@ -93,7 +93,7 @@ return {
 				108,
 				60,
 				8,
-				production.cost / 8,
+				this.p.game.get('f_base_get_production_cost')(production) / 8,
 				data.base.get('accumulated_minerals'),
 				data.minerals_per_turn,
 				this.production_cells,

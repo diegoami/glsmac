@@ -3,6 +3,23 @@ const facilities = #include('facilities');
 
 const globals = {};
 
+// The original scales every production cost by planet size: 80% on a tiny planet, 90% on a small one and 100% from
+// standard up (tools/oracle/terranx-facility-cost.md). The size is taken from the map dimensions, the same way
+// calculate_growth_base() tells maps apart below: stock sizes are 68x34 (tiny), 88x44 (small) and 112x56 (standard)
+// or larger. It is read whenever a cost is used, not when facilities are defined, because map settings can still
+// change in the multiplayer lobby after that.
+const get_production_cost_percent = (game) => {
+	const map = game.get_settings().global.map;
+	const tiles = map.size_x * map.size_y;
+	if (tiles <= 3000) {
+		return 80;
+	}
+	if (tiles <= 5500) {
+		return 90;
+	}
+	return 100;
+};
+
 const get_nutrients_for_growth = (game, base) => {
 	return globals.map_growth_base * (base.get_size() + 1);
 };
@@ -23,9 +40,10 @@ const get_energy_allocation = (base) => {
 
 	const total_energy = base.get_intake().ENERGY - base.get_consumption().ENERGY;
 
-	// TODO: social engineering
-	const allocation_labs = 0.4;
-	const allocation_psych = 0.2;
+	// a base starts with half of its energy in Economy and half in Labs, none in Psych, as in the original
+	// TODO: social engineering (the original lets the player reallocate)
+	const allocation_labs = 0.5;
+	const allocation_psych = 0.0;
 
 	const result = {
 		labs: {
@@ -180,6 +198,13 @@ const process_production = (game, base, f_on_stockpile_energy) => {
 		accumulated = 0;
 	} else {
 		const production = base.get_production();
+
+		// items without a cost (Stockpile Energy) never complete anything
+		let cost = 0;
+		if (#is_defined(production.cost)) {
+			cost = game.get('f_base_get_production_cost')(production);
+		}
+
 		switch (production.type) {
 			case 'custom': {
 				switch (production.id) {
@@ -196,16 +221,16 @@ const process_production = (game, base, f_on_stockpile_energy) => {
 					// avoid duplicate production
 					base.set_production('STOCKPILE_ENERGY');
 					accumulated = 0; // TODO: should minerals be refunded?
-				} else if (accumulated >= production.cost) {
+				} else if (accumulated >= cost) {
 					// production finished
 					base.add_facility(production.facility_id);
 					base.set_production('STOCKPILE_ENERGY');
-					accumulated -= production.cost;
+					accumulated -= cost;
 				}
 				break;
 			}
 			case 'unit': {
-				if (accumulated >= production.cost) {
+				if (accumulated >= cost) {
 					// production finished
 					game.event('spawn_unit', {
 						owner: base.get_owner(),
@@ -214,7 +239,7 @@ const process_production = (game, base, f_on_stockpile_energy) => {
 						health: 1.0,
 						morale: 1,
 					});
-					accumulated -= production.cost;
+					accumulated -= cost;
 				}
 			}
 		}
@@ -359,6 +384,9 @@ return (game) => {
 		game.set('f_base_pop_work_tile', pop_work_tile);
 		game.set('f_base_pop_unwork_tile', pop_unwork);
 		game.set('f_base_find_best_or_worst_tiles', find_best_or_worst_tiles);
+		game.set('f_base_get_production_cost', (production) => {
+			return production.cost * get_production_cost_percent(game) / 100;
+		});
 
 		// new turn, process all bases
 		game.on('turn', (e) => {

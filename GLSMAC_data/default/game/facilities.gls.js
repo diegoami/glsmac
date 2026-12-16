@@ -19,6 +19,9 @@ const def = (game, id, name, description, intent, hint, cost, pcx) => {
 	});
 };
 
+// Costs are the ones of a standard planet or larger. Bases scale them by planet size, see
+// get_production_cost_percent() in bases.gls.js.
+
 const result = {
 	define: (game) => {
 
@@ -27,7 +30,7 @@ const result = {
 			'Administrative center of your colony. +1 ENERGY. No inefficiency. Enemy probe teams may not attempt mind control here.',
 			'build',
 			'Efficiency',
-			40,
+			50, // the original's #FACILITIES lists 5, in minerals divided by 10
 			'fac001.pcx'
 		);
 
@@ -36,7 +39,7 @@ const result = {
 			'Increases NUTRIENT, MINERALS and ENERGY output of base square.',
 			'explore',
 			'Bonus Resources',
-			32,
+			40,
 			'fac003.pcx'
 		);
 

@@ -56,7 +56,7 @@ jobs:
           compression-level: 0
   prerelease:
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
+    if: github.repository == 'afwbkbc/glsmac' && github.ref == 'refs/heads/main'
     needs: [ prepare, scanbuild_ubuntu, build_ubuntu, build_windows ]
     steps:
       - uses: dev-drprasad/delete-tag-and-release@v1.1
@@ -75,7 +75,7 @@ jobs:
           prerelease: true
   release:
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/stable'
+    if: github.repository == 'afwbkbc/glsmac' && github.ref == 'refs/heads/stable'
     needs: [ prepare, scanbuild_ubuntu, build_ubuntu, build_windows ]
     steps:
       - uses: actions/download-artifact@v4

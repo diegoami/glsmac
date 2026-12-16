@@ -29,6 +29,17 @@ builds with: 20.x, against the MSVC 14.44 STL of VS 2022. From LLVM 21 on, `_m_p
 builtin, which makes SDL 2.32.10's own `_m_prefetch` (`SDL_endian.h`) an error in C++; the 14.52 STL
 of VS 2026 rejects clang older than 22.
 
+## Playing the game
+
+`tools/oracle/README.md` (section "On Windows") says how to start a game with `--quickstart`, what the log looks
+like when the start works, and how input and window captures behave when the game is driven from a script. Read it
+before automating the game: mouse clicks posted to the window do not reliably reach the in-game UI, and a Debug
+build's assertion box blocks a scripted run until it is dismissed.
+
+A new game gives the player one base and one unit, a Mind Worms cluster a dozen pixels wide on the base tile
+(`--quickstart-faction PIRATES` gives a Sea Lurk instead). There are no scout patrols, colony pods or way to found
+a base yet.
+
 ## Testing
 
 The test loop above exits with a non-zero status when a test fails or no test script was

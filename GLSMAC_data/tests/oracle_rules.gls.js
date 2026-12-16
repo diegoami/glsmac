@@ -37,7 +37,6 @@ const check = (rule, actual, expected) => {
 const known_deviations = {
 	facility_cost_headquarters: 8,
 	facility_cost_recycling_tanks: 8,
-	energy_allocation_default: 9,
 };
 
 // ---------------------------------------------------------------- tile yields

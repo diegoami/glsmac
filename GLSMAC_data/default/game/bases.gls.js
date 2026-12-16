@@ -23,9 +23,10 @@ const get_energy_allocation = (base) => {
 
 	const total_energy = base.get_intake().ENERGY - base.get_consumption().ENERGY;
 
-	// TODO: social engineering
-	const allocation_labs = 0.4;
-	const allocation_psych = 0.2;
+	// a base starts with half of its energy in Economy and half in Labs, none in Psych, as in the original
+	// TODO: social engineering (the original lets the player reallocate)
+	const allocation_labs = 0.5;
+	const allocation_psych = 0.0;
 
 	const result = {
 		labs: {

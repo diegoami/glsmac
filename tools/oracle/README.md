@@ -70,6 +70,8 @@ Both games were driven by mouse clicks at a window size of 1024x768. Window-rela
 | Quick Start on the main menu | 836, 362 | |
 | Base in the bottom bar, opens the base screen | 178, 725 | 288, 733 |
 | Current production, opens the production picker | | 70, 620 |
+| Production picker, Cancel | | 658, 503 |
+| Base screen, OK (closes it) | | 617, 504 |
 | Planetfall message, OK | 706, 738 | |
 | Name for the first base, OK | 511, 344 | |
 | Turn Complete, then "Yes, end the turn." | | 900, 585 then 511, 325 |

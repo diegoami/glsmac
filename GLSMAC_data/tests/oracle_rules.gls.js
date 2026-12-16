@@ -33,10 +33,9 @@ const check = (rule, actual, expected) => {
 	}
 };
 
-// Rules where GLSMAC currently differs from the original: rule -> issue that tracks it.
+// Rules where GLSMAC currently differs from the original: rule -> issue that tracks it. Empty while everything
+// checked above matches; add an entry when a check fails because of a difference that is tracked in an issue.
 const known_deviations = {
-	facility_cost_headquarters: 8,
-	facility_cost_recycling_tanks: 8,
 };
 
 // ---------------------------------------------------------------- tile yields
@@ -199,10 +198,22 @@ const bm = {
 };
 let game_handlers = {};
 let game_values = {};
+let planet_size_x = 112;
+let planet_size_y = 56;
 const game = {
 	event: (name, data) => {},
 	get_bm: () => {
 		return bm;
+	},
+	get_settings: () => {
+		return {
+			global: {
+				map: {
+					size_x: planet_size_x,
+					size_y: planet_size_y,
+				},
+			},
+		};
 	},
 	get_tm: () => {
 		return {
@@ -255,6 +266,21 @@ const allocation = game_values.f_base_get_energy_allocation({
 check('energy_allocation_default', allocation.economy.value, 5);
 check('energy_allocation_default', allocation.labs.value, 5);
 check('energy_allocation_default', allocation.psych.value, 0);
+
+// Production costs are scaled by planet size: 80% tiny, 90% small, 100% from standard up. The stock planets are
+// 68x34, 88x44 and 112x56 tiles.  (terranx.exe, see tools/oracle/terranx-facility-cost.md)
+const cost_at = (size_x, size_y, cost) => {
+	planet_size_x = size_x;
+	planet_size_y = size_y;
+	return game_values.f_base_get_production_cost({
+		cost: cost,
+	});
+};
+check('production_cost_standard_planet', cost_at(112, 56, 50), 50);
+check('production_cost_large_planet', cost_at(140, 70, 50), 50);
+check('production_cost_small_planet', cost_at(88, 44, 50), 45);
+check('production_cost_tiny_planet', cost_at(68, 34, 50), 40);
+check('production_cost_tiny_planet_recycling_tanks', cost_at(68, 34, 40), 32);
 
 // ---------------------------------------------------------------- result
 

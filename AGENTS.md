@@ -18,6 +18,10 @@ This is `diegoami/glsmac`, a fork of `afwbkbc/glsmac`, where GLSMAC is compared 
 original game. Branches, pull requests and issues belong to this fork; nothing is filed or
 contributed upstream.
 
+Pull requests are merged with merge commits. A pull request stacked on another one has to be
+retargeted to `main` before the branch it is based on is deleted: GitHub closes it otherwise,
+and it cannot be reopened until that branch exists again.
+
 ## Building
 
 `--gse-tests` and the other debug flags exist only in Debug and FastDebug builds. The README

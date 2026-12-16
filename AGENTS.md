@@ -26,8 +26,9 @@ is the shortest known-good recipe: Ninja generator, `-DCMAKE_BUILD_TYPE=Portable
 
 ## Testing
 
-The test loop above has known ways of misreporting, tracked in issues #2, #4 and #5. Check
-them before trusting a green run.
+The test loop above can misreport, tracked in issues #4 and #5: its exit status is 0 even
+when a test fails, and a script path spelled differently from the full suite's can fail or run
+nothing. Check them before trusting a green run.
 
 ## The original game as oracle
 

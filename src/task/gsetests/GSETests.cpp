@@ -26,6 +26,7 @@ void GSETests::Stop() {
 	}
 	else {
 		LogTest( "Testing complete, passed: " + std::to_string( m_stats.passed ) + ", failed: " + std::to_string( m_stats.failed ) );
+		g_engine->SetExitCode( EXIT_FAILURE ); // so that the exit status can be relied on
 	}
 	m_tests.clear();
 	m_stats.passed = 0;

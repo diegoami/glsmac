@@ -198,12 +198,21 @@ int Engine::Run() {
 		m_error_handler->HandleError( e );
 	}
 
+	if ( result == EXIT_SUCCESS ) {
+		result = m_exit_code;
+	}
+
 	return result;
 }
 
 void Engine::ShutDown() {
 
 	m_is_shutting_down = true;
+}
+
+void Engine::SetExitCode( const int exit_code ) {
+
+	m_exit_code = exit_code;
 }
 
 void Engine::Log( const std::string& text ) const {

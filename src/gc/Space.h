@@ -42,6 +42,10 @@ CLASS( Space, common::Class )
 
 	void Remove( Object* object );
 
+	// waits for ongoing collect to finish and blocks new ones (used during teardown)
+	void LockCollect();
+	void UnlockCollect();
+
 private:
 	// if true - it means space is about to be destroyed and doing final cleanups/collects
 	std::atomic< bool > m_is_destroying = false;

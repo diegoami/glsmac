@@ -121,6 +121,14 @@ void Space::ProcessAccumulations() {
 	m_pending_accumulations.clear();
 }
 
+void Space::LockCollect() {
+	m_collect_mutex.lock();
+}
+
+void Space::UnlockCollect() {
+	m_collect_mutex.unlock();
+}
+
 void Space::Remove( Object* object ) {
 	// this does nothing and exists to solve false positives from scanbuild
 	// when he thinks some gse::Value (which inherits gc::Object) is memory leak

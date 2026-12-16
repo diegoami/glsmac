@@ -6,7 +6,7 @@ Question: GLSMAC defines Headquarters at cost 40 and Recycling Tanks at 32, whil
 
 **Answer: both, for different map sizes.** The original multiplies every production cost by a factor that
 depends on the selected map size: x0.8 on a Tiny planet, x0.9 on a Small planet, x1.0 on Standard,
-Large and Huge. GLSMAC's constants are the Tiny-planet prices.
+Large and Huge. GLSMAC's constants were the Tiny-planet prices, applied at every map size.
 
 ## Target and method
 
@@ -141,13 +141,14 @@ penalty to secret projects that another faction has already started.
 
 ## Result
 
-| | Tiny | Small | Standard / Large / Huge | GLSMAC |
-|---|---|---|---|---|
-| Headquarters (table cost 5) | 40 | 45 | 50 | 40 |
-| Recycling Tanks (table cost 4) | 32 | 36 | 40 | 32 |
+| | Tiny | Small | Standard / Large / Huge |
+|---|---|---|---|
+| Headquarters (table cost 5) | 40 | 45 | 50 |
+| Recycling Tanks (table cost 4) | 32 | 36 | 40 |
 
-So `GLSMAC_data/default/game/facilities.gls.js` holds the original's Tiny-planet prices and applies them
-at every map size.
+GLSMAC used to store the Tiny-planet prices (40 and 32) as fixed facility costs. It now stores the x10 prices
+in `GLSMAC_data/default/game/facilities.gls.js` and scales them by planet size where they are used, in
+`GLSMAC_data/default/game/bases.gls.js`. That fixed #8.
 
 ## What was not established
 

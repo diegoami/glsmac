@@ -73,14 +73,12 @@ const result = {
 					result.MINERALS = result.MINERALS + 2;
 				}
 
-				// energy
+				// energy: ocean squares have none without a tidal harness
 				if (e.tile.is_land) {
 					//result.ENERGY = e.tile.elevation / 1000; // TODO: only with solar collector
 					if (e.tile.features.river) {
 						result.ENERGY = result.ENERGY + 1; // TODO: fix += with properties
 					}
-				} else {
-					result.ENERGY = 1;
 				}
 				if (e.tile.bonuses.energy) {
 					result.ENERGY = result.ENERGY + 2;

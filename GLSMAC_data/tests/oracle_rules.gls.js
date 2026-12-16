@@ -35,7 +35,6 @@ const check = (rule, actual, expected) => {
 
 // Rules where GLSMAC currently differs from the original: rule -> issue that tracks it.
 const known_deviations = {
-	ocean_square: 7,
 	facility_cost_headquarters: 8,
 	facility_cost_recycling_tanks: 8,
 	energy_allocation_default: 9,

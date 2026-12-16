@@ -6,6 +6,8 @@
 #include <string>
 #include <functional>
 
+#include "common/Mutex.h"
+
 namespace common {
 class Thread;
 }
@@ -138,6 +140,10 @@ private:
 	gc::GC* m_gc = nullptr;
 
 	std::unordered_map< void*, f_log_t > m_log_callbacks = {};
+	// Held by Log() for as long as the callbacks run, so that RemoveLogCallback() waits for callbacks that
+	// are already running (threads log while they stop, see Thread::Run). A callback must not log anything
+	// and must not register or remove callbacks itself.
+	mutable common::Mutex m_log_callbacks_mutex;
 };
 
 }

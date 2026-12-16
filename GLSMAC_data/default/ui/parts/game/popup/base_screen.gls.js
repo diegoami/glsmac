@@ -214,8 +214,8 @@ return {
 
 		this.sections.game_state.set({
 			year: game.get_year(),
-			energy: 0, // TODO
-			ecodamage: 0, // TODO
+			energy: #round(owner.get_value('ENERGY')),
+			ecodamage: 0, // TODO: no eco-damage model yet
 		});
 
 		let facilities = [];

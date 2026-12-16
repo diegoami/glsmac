@@ -118,7 +118,16 @@ void AddScriptsTests( task::gsetests::GSETests* task ) {
 					last_error = (std::string)"Internal error: " + e.what();
 				};
 
-				gse->Finish();
+				// the async handlers of the script run here, so their failed assertions surface here too
+				try {
+					gse->Finish();
+				}
+				catch ( Exception& e ) {
+					last_error = e.ToString();
+				}
+				catch ( std::runtime_error const& e ) {
+					last_error = (std::string)"Internal error: " + e.what();
+				}
 
 				if ( program ) {
 					DELETE( program );

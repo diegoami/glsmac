@@ -42,13 +42,37 @@ void AddScriptsTests( task::gsetests::GSETests* task ) {
 			}
 		);
 	}
-	const auto scripts = c->HasDebugFlag( config::Config::DF_GSE_TESTS_SCRIPT )
-		? std::vector< std::string >{ c->GetGSETestsScript() }
-		: util::FS::ListDirectory( tests_path, true, GSE::PATH_SEPARATOR );
-	for ( const auto& script : scripts ) {
-		if ( script.substr( 0, tests_path.size() + 2 ) == tests_path + GSE::PATH_SEPARATOR + "_" ) {
-			continue; // these should not be tested directly (i.e. includes)
+	std::vector< std::string > scripts = {};
+	if ( c->HasDebugFlag( config::Config::DF_GSE_TESTS_SCRIPT ) ) {
+		// Name the script the way the full suite does, so that tests which compare their own path (the stack
+		// traces in exceptions.gls.js) pass however the path was spelled. An explicitly named script is run
+		// even when its name starts with an underscore.
+		const auto& script = c->GetGSETestsScript();
+		const auto name = script.substr( script.find_last_of( "/\\" ) + 1 );
+		const auto canonical = tests_path + GSE::PATH_SEPARATOR + name;
+		scripts.push_back(
+			util::FS::GetAbsolutePath( script, GSE::PATH_SEPARATOR ) == util::FS::GetAbsolutePath( canonical, GSE::PATH_SEPARATOR )
+				? canonical
+				: script
+		);
+	}
+	else {
+		for ( const auto& script : util::FS::ListDirectory( tests_path, true, GSE::PATH_SEPARATOR ) ) {
+			if ( script.substr( 0, tests_path.size() + 2 ) == tests_path + GSE::PATH_SEPARATOR + "_" ) {
+				continue; // these should not be tested directly (i.e. includes)
+			}
+			scripts.push_back( script );
 		}
+	}
+	if ( scripts.empty() ) {
+		task->AddTest(
+			"run at least one test script",
+			GT( tests_path ) {
+				GT_FAIL( "no test scripts were selected from " + tests_path );
+			}
+		);
+	}
+	for ( const auto& script : scripts ) {
 		task->AddTest(
 			"testing " + script,
 			GT( script ) {

@@ -3,6 +3,7 @@
 #include <vector>
 #include <unordered_map>
 #include <atomic>
+#include <cstdlib>
 #include <string>
 #include <functional>
 
@@ -96,6 +97,8 @@ public:
 	~Engine();
 	int Run();
 	void ShutDown();
+	// Makes the process exit with this status once it has shut down, unless the engine failed itself.
+	void SetExitCode( const int exit_code );
 
 	config::Config* GetConfig() const { return m_config; }
 	resource::ResourceManager* GetResourceManager() const { return m_resource_manager; }
@@ -120,6 +123,7 @@ public:
 private:
 
 	std::atomic< bool > m_is_shutting_down = false;
+	std::atomic< int > m_exit_code = EXIT_SUCCESS;
 
 	std::vector< common::Thread* > m_threads = {};
 

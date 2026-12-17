@@ -210,17 +210,20 @@ void Engine::Log( const std::string& text ) const {
 	for ( const auto& logger : m_loggers ) {
 		logger->Log( text );
 	}
+	std::lock_guard guard( m_log_callbacks_mutex );
 	for ( const auto& it : m_log_callbacks ) {
 		it.second( text );
 	}
 }
 
 void Engine::AddLogCallback( void* const obj, const f_log_t& logfunc ) {
+	std::lock_guard guard( m_log_callbacks_mutex );
 	ASSERT( m_log_callbacks.find( obj ) == m_log_callbacks.end(), "log callback object already exists" );
 	m_log_callbacks.insert( { obj, logfunc } );
 }
 
 void Engine::RemoveLogCallback( void* const obj ) {
+	std::lock_guard guard( m_log_callbacks_mutex );
 	ASSERT( m_log_callbacks.find( obj ) != m_log_callbacks.end(), "log callback object not found" );
 	m_log_callbacks.erase( obj );
 }

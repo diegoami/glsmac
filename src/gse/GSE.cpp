@@ -32,12 +32,15 @@ GSE::GSE()
 GSE::~GSE() {
 	{
 		Finish();
+
+		// gc thread may be in the middle of collecting our objects right now - don't clear containers under its
+		// feet. It walks the included contexts as well, so the include cache is cleaned up under the same lock.
+		// Nothing here accumulates, which would take the same mutex again.
+		m_gc_space->LockCollect();
+
 		for ( auto& it : m_include_cache ) {
 			it.second.Cleanup( this );
 		}
-
-		// gc thread may be in the middle of collecting our objects right now - don't clear containers under its feet
-		m_gc_space->LockCollect();
 
 		// make everything unreachable so that gc could clean it
 		m_global_contexts.clear();

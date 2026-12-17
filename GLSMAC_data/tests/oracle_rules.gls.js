@@ -248,6 +248,13 @@ check('citizens_need_two_nutrients', consumption.NUTRIENTS, 6);
 //  base screen on the first turn)
 game_handlers.start({});
 const allocation = game_values.f_base_get_energy_allocation({
+	get_owner: () => {
+		return {
+			get_value: (key) => {
+				return 0.0; // the player never changed their allocation
+			},
+		};
+	},
 	get_intake: () => {
 		return {
 			NUTRIENTS: 0,

@@ -28,6 +28,7 @@ return (game) => {
 		'add_production_choice',
 		'set_base_production',
 		'add_player_value',
+		'set_energy_allocation',
 	]) {
 		game.register_event(e, #include('event/' + e));
 	}

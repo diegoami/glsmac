@@ -124,7 +124,14 @@ void Async::ProcessAndExit( ExecutionPointer& ep ) {
 			if ( sleep_for > 0 ) {
 				std::this_thread::sleep_for( std::chrono::milliseconds( sleep_for ) );
 			}
-			ProcessTimers( it, ep );
+			try {
+				ProcessTimers( it, ep );
+			}
+			catch ( ... ) {
+				// a handler threw: the batch is left half processed, so nothing is left to run on the next Finish()
+				StopTimers();
+				throw;
+			}
 		}
 	}
 }
@@ -159,11 +166,23 @@ void Async::ValidateMs( const int64_t ms, GSE_CALLABLE ) const {
 void Async::ProcessTimers( const timers_t::const_iterator& it, ExecutionPointer& ep ) {
 	std::lock_guard guard( m_process_timers_mutex );
 
-	std::map< uint64_t, std::map< timer_id_t, timer_t > > timers_new = {};
-
+	const auto time = it->first;
 	const auto timers = it->second;
 
+	struct result_t {
+		timer_id_t id;
+		timer_t timer;
+		uint64_t time;
+	};
+	std::vector< result_t > results = {};
+
+	// timers of this batch stay registered in m_timers_ms until the whole batch is processed, so that a
+	// handler can stop a timer that ran earlier in the same batch (it is not restarted then)
 	for ( const auto& it2 : timers ) {
+		if ( m_timers_ms.find( it2.first ) == m_timers_ms.end() ) {
+			continue; // was stopped by an earlier handler of this batch
+		}
+
 		const auto& timer = it2.second;
 
 		auto* ctx = timer.ctx;
@@ -205,7 +224,7 @@ void Async::ProcessTimers( const timers_t::const_iterator& it, ExecutionPointer&
 		);
 
 		if ( repeat ) {
-			timers_new[ util::Time::Now() + ms ].insert(
+			results.push_back(
 				{
 					it2.first,
 					{
@@ -213,28 +232,41 @@ void Async::ProcessTimers( const timers_t::const_iterator& it, ExecutionPointer&
 						f,
 						ctx,
 						si,
-					}
+					},
+					util::Time::Now() + ms,
 				}
 			);
 		}
-
-		if ( m_timers_ms.find( it2.first ) == m_timers_ms.end() ) {
-			// timer was deleted in its own handler, should restart the whole cycle
-			return;
-		}
-
-		m_timers_ms.erase( it2.first );
 	}
 
 	{
-		m_timers.erase( it );
-		for ( const auto& it_new : timers_new ) {
-			for ( const auto& timer : it_new.second ) {
-				m_timers[ it_new.first ].insert( timer );
+		std::unordered_set< timer_id_t > stopped = {}; // stopped by a handler of this batch, or by their own
+		for ( const auto& it2 : timers ) {
+			if ( !m_timers_ms.erase( it2.first ) ) {
+				stopped.insert( it2.first );
+			}
+		}
+		const auto& slot = m_timers.find( time ); // may be gone, or hold timers that a handler added for this time
+		if ( slot != m_timers.end() ) {
+			for ( const auto& it2 : timers ) {
+				slot->second.erase( it2.first );
+			}
+			if ( slot->second.empty() ) {
+				m_timers.erase( slot );
+			}
+		}
+		for ( const auto& result : results ) {
+			if ( stopped.find( result.id ) == stopped.end() ) {
+				m_timers[ result.time ].insert(
+					{
+						result.id,
+						result.timer
+					}
+				);
 				m_timers_ms.insert(
 					{
-						timer.first,
-						it_new.first
+						result.id,
+						result.time
 					}
 				);
 			}

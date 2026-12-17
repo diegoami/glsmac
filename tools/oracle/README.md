@@ -67,18 +67,54 @@ Both games were driven by mouse clicks at a window size of 1024x768. Window-rela
 
 | Action | Original | GLSMAC |
 |---|---|---|
-| Quick Start on the main menu | 836, 362 | |
-| Base in the bottom bar, opens the base screen | 178, 725 | 288, 733 |
+| Quick Start on the main menu | 836, 362 | 823, 380 (from the menu layout, not yet clicked) |
+| Base in the bottom bar, opens the base screen | 178, 725 | 288, 733. On Windows only around 300, 733 does this reach the base at all; at 320 and 345 it selects the unit instead (#27). Enter opens the base screen while the turn is active |
 | Current production, opens the production picker | | 70, 620 |
 | Production picker, Cancel | | 658, 503 |
 | Base screen, OK (closes it) | | 617, 504 |
 | Planetfall message, OK | 706, 738 | |
 | Name for the first base, OK | 511, 344 | |
-| Turn Complete, then "Yes, end the turn." | | 900, 585 then 511, 325 |
+| Turn Complete, then "Yes, end the turn." | | 900, 585 then 511, 325. Enter also ends the turn once every unit has moved (from the code; only the button was tried) |
+| Escape, then "Yes, that's an order mister!" (quits) | | Escape, then 512, 364 or Enter |
 | Exit Game on the main menu | | 824, 730 |
 
 In the original, the `c` key centers the view on a base. GLSMAC needs 15 to 25 seconds before its main menu is
 drawn on a software renderer; clicks that arrive earlier hit nothing.
+
+### On Windows
+
+Launch a Debug or FastDebug build with `--quickstart` to skip the intro and the main menu. Pass `--smacpath` and
+its path as two arguments: written as `--smacpath=C:\...`, the parser takes the next argument as part of the value
+and reports the one after it as unknown. `--quickstart-faction` and `--quickstart-seed` make the start
+reproducible; `GAIANS` starts on land, `PIRATES` at sea.
+
+A new game gives the player one headquarters and one unit on the same tile. The unit is a Mind Worms for every
+faction except the Pirates, who get a Sea Lurk (`GLSMAC_data/default/game/world/default.gls.js`); there are no
+other units (`GLSMAC_data/default/units/defs.gls.js`). A Mind Worms unit is drawn as a cluster about a dozen pixels
+wide, on top of its base at the start, so it is easy to overlook; only its badge with the remaining moves stands
+out.
+
+A working start looks like this in the log of a Debug build: `Spawning base #1`, `Spawning unit #1`,
+`Turn started: 1`, `Selected unit`; after an arrow key `Event begin: ... ( move_unit )`; after the turn button
+`complete_turn`, `advance_turn`, `Turn started: 2`. Reaching turn 1 took about 40 seconds on the machine this was
+written on. Three ended turns took the mission year from 2101 to 2104.
+
+Driving the game from a script:
+
+- Keys posted with `PostMessage`, with the scan code in `lParam`, always arrived: arrows, Enter, Escape, Space.
+- Mouse clicks posted the same way worked on the main menu but not reliably in the game. Real mouse input
+  (`SetCursorPos` and `mouse_event`) worked most of the time, and the first click only activates the window. In
+  five scripted games two failed to end a turn and two failed to quit, so check the log after every step instead
+  of trusting a fixed sequence of clicks.
+- A window that is completely covered gets no new frames; captures of it are stale or black. Bring it to the front
+  without activating it first (`SetWindowPos` with `SWP_NOACTIVATE`).
+- On the machine this was written on the game window is scaled by 150 percent: 1024x768 logical is 1536x1152 pixels
+  on screen.
+- The executable has the GUI subsystem. A script that calls it directly continues after a few milliseconds
+  with no `$LASTEXITCODE`, while the game or the tests still run. Start it with `Start-Process -PassThru -Wait`
+  and read `ExitCode`.
+- A Debug build shows a failed assertion in a modal box (Abort, Retry, Ignore). A script that waits for such a
+  process has to dismiss the box (`WM_COMMAND` with `IDABORT`), or it waits until its timeout.
 
 ## Binary analysis
 

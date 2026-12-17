@@ -1,7 +1,18 @@
 CMAKE_MINIMUM_REQUIRED( VERSION 3.13 )
 
 SET( PROJECT_NAME GLSMAC )
-PROJECT( ${PROJECT_NAME} LANGUAGES CXX )
+PROJECT( ${PROJECT_NAME} LANGUAGES C CXX )
+
+IF ( CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC" )
+	# CMake does not know the FastDebug, Portable32 and Portable64 configurations and gives them none of the
+	# flags that select the runtime library, so nothing of the runtime gets linked
+	SET( CMAKE_C_FLAGS_FASTDEBUG "${CMAKE_C_FLAGS_DEBUG}" )
+	SET( CMAKE_CXX_FLAGS_FASTDEBUG "${CMAKE_CXX_FLAGS_DEBUG}" )
+	FOREACH( _config PORTABLE32 PORTABLE64 )
+		SET( CMAKE_C_FLAGS_${_config} "${CMAKE_C_FLAGS_RELEASE}" )
+		SET( CMAKE_CXX_FLAGS_${_config} "${CMAKE_CXX_FLAGS_RELEASE}" )
+	ENDFOREACH()
+ENDIF ()
 
 SET( CMAKE_MODULE_PATH "." )
 

@@ -232,7 +232,7 @@ const std::string FS::GetExtension( const std::string& path, const char path_sep
 const std::vector< std::string > FS::GetExtensions( const std::string& path, const char path_separator ) {
 	std::vector< std::string > result = {};
 	size_t pos, path_pos, last_pos = path.size();
-	while ( ( pos = path.rfind( EXTENSION_SEPARATOR, last_pos - 1 ) ) != std::string::npos ) {
+	while ( last_pos > 0 && ( pos = path.rfind( EXTENSION_SEPARATOR, last_pos - 1 ) ) != std::string::npos ) {
 		path_pos = path.rfind( path_separator, last_pos - 1 );
 		if ( path_pos != std::string::npos && path_pos > pos ) {
 			break;

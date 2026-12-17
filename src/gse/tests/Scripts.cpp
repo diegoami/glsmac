@@ -1,5 +1,7 @@
 #include "GSE.h"
 
+#include <filesystem>
+
 #include "mocks/Mocks.h"
 
 #include "gse/GSE.h"
@@ -45,15 +47,22 @@ void AddScriptsTests( task::gsetests::GSETests* task ) {
 	std::vector< std::string > scripts = {};
 	if ( c->HasDebugFlag( config::Config::DF_GSE_TESTS_SCRIPT ) ) {
 		// Name the script the way the full suite does, so that tests which compare their own path (the stack
-		// traces in exceptions.gls.js) pass however the path was spelled. An explicitly named script is run
-		// even when its name starts with an underscore.
+		// traces in exceptions.gls.js) pass however the path was spelled: any separator, drive letter and file
+		// name case, "." and ".." parts. An explicitly named script is run even when its name starts with an
+		// underscore. GSE separates directories with '/', so any other script is handed to it in that spelling.
 		const auto& script = c->GetGSETestsScript();
-		const auto name = script.substr( script.find_last_of( "/\\" ) + 1 );
-		const auto canonical = tests_path + GSE::PATH_SEPARATOR + name;
+		std::string canonical = "";
+		std::error_code ec;
+		for ( const auto& it : util::FS::ListDirectory( tests_path, true, GSE::PATH_SEPARATOR ) ) {
+			if ( std::filesystem::equivalent( script, it, ec ) ) {
+				canonical = it;
+				break;
+			}
+		}
 		scripts.push_back(
-			util::FS::GetAbsolutePath( script, GSE::PATH_SEPARATOR ) == util::FS::GetAbsolutePath( canonical, GSE::PATH_SEPARATOR )
-				? canonical
-				: script
+			canonical.empty()
+				? util::FS::ConvertPath( script, GSE::PATH_SEPARATOR )
+				: canonical
 		);
 	}
 	else {
@@ -109,7 +118,16 @@ void AddScriptsTests( task::gsetests::GSETests* task ) {
 					last_error = (std::string)"Internal error: " + e.what();
 				};
 
-				gse->Finish();
+				// the async handlers of the script run here, so their failed assertions surface here too
+				try {
+					gse->Finish();
+				}
+				catch ( Exception& e ) {
+					last_error = e.ToString();
+				}
+				catch ( std::runtime_error const& e ) {
+					last_error = (std::string)"Internal error: " + e.what();
+				}
 
 				if ( program ) {
 					DELETE( program );

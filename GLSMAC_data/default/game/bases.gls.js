@@ -1,5 +1,6 @@
 const pops = #include('pops');
 const facilities = #include('facilities');
+const energy_allocation = #include('energy_allocation');
 
 const globals = {};
 
@@ -40,10 +41,10 @@ const get_energy_allocation = (base) => {
 
 	const total_energy = base.get_intake().ENERGY - base.get_consumption().ENERGY;
 
-	// a base starts with half of its energy in Economy and half in Labs, none in Psych, as in the original
-	// TODO: social engineering (the original lets the player reallocate)
-	const allocation_labs = 0.5;
-	const allocation_psych = 0.0;
+	// the split is the owner's, 50 / 50 / 0 until they change it (set_energy_allocation)
+	const percents = energy_allocation.get_percents(base.get_owner());
+	const allocation_labs = percents.labs / 100.0;
+	const allocation_psych = percents.psych / 100.0;
 
 	const result = {
 		labs: {

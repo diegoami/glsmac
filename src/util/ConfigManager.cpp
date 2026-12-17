@@ -76,7 +76,8 @@ void ConfigManager::ParseArgs( const int argc, char* const argv[] ) {
 		}
 		kv = ( c + 2 );
 		size_t splitpos = kv.find( '=' );
-		if ( splitpos != std::string::npos ) {
+		const bool value_in_same_arg = splitpos != std::string::npos;
+		if ( value_in_same_arg ) {
 			k = kv.substr( 0, splitpos );
 			v = kv.substr( splitpos + 1 );
 		}
@@ -92,8 +93,8 @@ void ConfigManager::ParseArgs( const int argc, char* const argv[] ) {
 			}
 		}
 		const auto& it = Set( k, v, s_errprefix_args, false, true );
-		if ( it->second.has_value ) {
-			i++;
+		if ( it->second.has_value && !value_in_same_arg ) {
+			i++; // the value was the next argument, don't parse it as an option
 		}
 	}
 }

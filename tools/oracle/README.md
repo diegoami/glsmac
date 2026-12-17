@@ -68,7 +68,7 @@ Both games were driven by mouse clicks at a window size of 1024x768. Window-rela
 | Action | Original | GLSMAC |
 |---|---|---|
 | Quick Start on the main menu | 836, 362 | 823, 380 (from the menu layout, not yet clicked) |
-| Base in the bottom bar, opens the base screen | 178, 725 | 288, 733. On Windows the base entry was reached only around 300, 733 and still selected the unit in 3 of 4 tries; Enter opens the base screen while the turn is active |
+| Base in the bottom bar, opens the base screen | 178, 725 | 288, 733. On Windows only around 300, 733 does this reach the base at all; at 320 and 345 it selects the unit instead (#27). Enter opens the base screen while the turn is active |
 | Current production, opens the production picker | | 70, 620 |
 | Production picker, Cancel | | 658, 503 |
 | Base screen, OK (closes it) | | 617, 504 |
@@ -110,6 +110,9 @@ Driving the game from a script:
   without activating it first (`SetWindowPos` with `SWP_NOACTIVATE`).
 - On the machine this was written on the game window is scaled by 150 percent: 1024x768 logical is 1536x1152 pixels
   on screen.
+- The executable has the GUI subsystem. A script that calls it directly continues after a few milliseconds
+  with no `$LASTEXITCODE`, while the game or the tests still run. Start it with `Start-Process -PassThru -Wait`
+  and read `ExitCode`.
 - A Debug build shows a failed assertion in a modal box (Abort, Retry, Ignore). A script that waits for such a
   process has to dismiss the box (`WM_COMMAND` with `IDABORT`), or it waits until its timeout.
 

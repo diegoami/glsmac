@@ -119,7 +119,8 @@ Config::Config( const std::string& path )
 					"\n"
 					+ GLSMAC_VERSION_FULL + ' ' + GLSMAC_URL + "\n"
 					+ "\n"
-					+ GLSMAC_LICENSE + "\n"
+					+ GLSMAC_LICENSE + "\n",
+				true
 			);
 			exit( EXIT_SUCCESS );
 		}

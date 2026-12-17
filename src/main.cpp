@@ -154,15 +154,19 @@ int main( const int argc, char* const argv[] ) {
 		util::LogHelper::Println( "WARNING: gdb check skipped due to unsupported platform" );
 #endif
 	}
+#ifdef DEBUG
 	if ( config.HasDebugFlag( config::Config::DF_MEMORYDEBUG ) ) {
 		memory_watcher.EnableMemoryDebug();
 	}
 	if ( config.HasDebugFlag( config::Config::DF_QUIET ) ) {
 		memory_watcher.EnableQuiet();
 	}
+#endif
 
 	gc::GC::DebugInit();
+#ifdef DEBUG
 	memory_watcher.Init();
+#endif
 
 #endif
 

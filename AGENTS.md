@@ -15,8 +15,21 @@ Test loop: `./build/bin/GLSMAC --gse-tests --gse-tests-script PATH.gls.js --quie
 ## This is a fork
 
 This is `diegoami/glsmac`, a fork of `afwbkbc/glsmac`, where GLSMAC is compared with the
-original game. Branches, pull requests and issues belong to this fork; nothing is filed or
-contributed upstream.
+original game.
+
+- Use one branch per fix, based on the fork's `origin/main`. Keep unrelated edits
+  out of the fix. After verifying it, commit the fix and push its branch to
+  `diegoami/glsmac` as part of finishing the task. This is standing authorization
+  to commit and push completed fixes to the fork.
+- Keep each fix easy to carry upstream. When an upstream PR is requested, start
+  a separate branch from the current `afwbkbc/glsmac` main branch, transplant
+  only the eligible fix commits, and verify them on that base. Leave fork-only
+  oracle analysis, original-game material, and unrelated changes on the fork.
+  Push the candidate branch to `diegoami/glsmac` and use it as the head of the
+  cross-fork PR.
+- Open or merge pull requests and file issues only when requested. An upstream
+  PR requires an explicit request to target `afwbkbc/glsmac`. Push branches to the
+  fork, never directly to the upstream repository.
 
 Pull requests are merged with merge commits. A pull request stacked on another one has to be
 retargeted to `main` before the branch it is based on is deleted: GitHub closes it otherwise,

@@ -242,8 +242,7 @@ return {
 		};
 		this.sections.resources.set(resource_data);
 
-		const energy_allocation = game.get('f_base_get_energy_allocation')(base);
-		this.sections.energy.set(energy_allocation);
+		this.sections.energy.set(base);
 
 		this.sections.middle_area.set({
 			base: base,

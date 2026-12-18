@@ -11,6 +11,9 @@ const keys = {
 	psych: 'ENERGY_ALLOCATION_PSYCH',
 };
 
+// Social Engineering adjusts allocations in ten-point steps (Alpha Centauri manual, Energy Allocation).
+const step = 10;
+
 // a player starts with half of the energy in Economy and half in Labs, none in Psych, as in the original (#9)
 const defaults = {
 	economy: 50.0,
@@ -38,7 +41,6 @@ const get_percents = (player) => {
 };
 
 // Why { economy, labs, psych } is not an allocation a player can choose, or undefined if it is one.
-// TODO: the original also limits how much energy social engineering lets go to one category, not investigated yet
 const get_error = (percents) => {
 	for (key in keys) {
 		const value = percents[key];
@@ -48,6 +50,9 @@ const get_error = (percents) => {
 		if (value < 0 || value > 100) {
 			return 'Energy allocation for ' + key + ' must be between 0 and 100';
 		}
+		if (value % step != 0) {
+			return 'Energy allocation for ' + key + ' must be in increments of 10';
+		}
 	}
 	if (percents.economy + percents.labs + percents.psych != 100) {
 		return 'Energy allocation must add up to 100';
@@ -56,6 +61,7 @@ const get_error = (percents) => {
 
 return {
 	keys: keys,
+	step: step,
 	get_percents: get_percents,
 	get_error: get_error,
 };

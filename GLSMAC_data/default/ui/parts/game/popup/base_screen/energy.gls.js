@@ -1,6 +1,13 @@
+const allocation = #include('../../../../../game/energy_allocation');
+
 return {
 
+	base: null,
+
 	init: (p) => {
+		this.game = p.game;
+		this.player = p.game.get_player();
+		this.frame_controls = [];
 
 		p.ui.class('base-screen-energy-percentage-header').extend('base-screen-side-header').set({
 			left: 131,
@@ -42,6 +49,32 @@ return {
 		const left_bonus = 94;
 		const left_total = 176;
 
+		const rows = [
+			{ top: top_economy, category: 'economy' },
+			{ top: top_labs, category: 'labs' },
+			{ top: top_psych, category: 'psych' },
+		];
+		for (row of rows) {
+			for (delta of [0 - allocation.step, allocation.step]) {
+				const category = row.category;
+				const change = delta;
+				const button = this.frame.button({
+					class: 'game-popup-button',
+					align: 'top left',
+					top: row.top + header_height,
+					left: delta < 0 ? 178 : 204,
+					width: 24,
+					height: 19,
+					text: delta < 0 ? '-' : '+',
+				});
+				button.on('click', (e) => {
+					this.change_allocation(category, change);
+					return true;
+				});
+				this.frame_controls :+ button;
+			}
+		}
+
 		this.frame.panel({
 			class: 'base-screen-side-header',
 			top: top_economy + header_height,
@@ -78,7 +111,7 @@ return {
 		const body = this.frame.panel({
 			class: 'base-screen-body',
 			align: 'bottom right',
-			width: 360,
+			width: 304,
 			height: 62,
 		}).area({
 			align: 'center',
@@ -185,6 +218,16 @@ return {
 			},
 		};
 
+		this.frame.listen(this.player, 'value_update', (e) => {
+			if (this.base != null && this.base.get_owner().id == this.player.id) {
+				for (category in allocation.keys) {
+					if (e.key == allocation.keys[category]) {
+						this.refresh();
+						break;
+					}
+				}
+			}
+		});
 		return this.frame;
 	},
 
@@ -192,7 +235,51 @@ return {
 		return #pad(#to_string(value), 'left', 3, ' ');
 	},
 
-	set: (data) => {
+	change_allocation: (category, delta) => {
+		const player = this.player;
+		const current = allocation.get_percents(player);
+		// Saves made before the ten-point rule can contain intermediate shares.
+		const step = #to_float(allocation.step);
+		const economy = #round(current.economy / step) * allocation.step;
+		let labs = #round(current.labs / step) * allocation.step;
+		if (economy + labs > 100) {
+			labs = 100 - economy;
+		}
+		const next = { player: player, economy: economy, labs: labs, psych: 100 - economy - labs };
+		next[category] = next[category] + delta;
+		// Alien Crossfire's Social Engineering sliders with all three allocation bars unlocked.
+		const transfer_order = {
+			economy: delta < 0 ? ['psych', 'labs'] : ['labs', 'psych'],
+			labs: ['economy', 'psych'],
+			psych: ['labs', 'economy'],
+		};
+		for (other of transfer_order[category]) {
+			const other_share = next[other] - delta;
+			if (other_share >= 0 && other_share <= 100) {
+				next[other] = other_share;
+				if (!#is_defined(allocation.get_error(next))) {
+					this.game.event('set_energy_allocation', next);
+				}
+				return;
+			}
+		}
+	},
+
+	set: (base) => {
+		this.base = base;
+		const own_base = base.get_owner().id == this.player.id;
+		for (button of this.frame_controls) {
+			if (own_base) {
+				button.show();
+			} else {
+				button.hide();
+			}
+		}
+		this.refresh();
+	},
+
+	refresh: () => {
+		const data = this.game.get('f_base_get_energy_allocation')(this.base);
 		for (type in data) {
 			const d = data[type];
 			const l = this.labels[type];

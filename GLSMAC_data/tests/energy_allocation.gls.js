@@ -58,6 +58,8 @@ const error_of = (e) => {
 
 test.assert(error_of(allocate(player, 1, 20, 30, 50)) == '', 'a valid allocation is accepted');
 test.assert(error_of(allocate(player, 1, 100, 0, 0)) == '', 'everything in one category is accepted');
+// Alpha Centauri manual, Energy Allocation: Social Engineering changes shares in 10-point increments.
+test.assert(error_of(allocate(player, 1, 45, 50, 5)) != '', 'shares between the ten-point slider positions are rejected');
 test.assert(error_of(allocate(player, 2, 20, 30, 50)) != '', 'another player can not change it');
 test.assert(error_of(allocate(player, 0, 20, 30, 50)) != '', 'the host can not change it for the player');
 test.assert(error_of(allocate(player, 1, 20, 30, 40)) != '', 'less than 100 in total is rejected');
@@ -69,6 +71,39 @@ test.assert(error_of(allocate(player, 1, '50', '50', '0')) != '', 'a string is r
 
 // a rejected event changes nothing
 test.assert(percents_of(player) == '50.0/50.0/0.0', 'validation does not change the allocation');
+
+// Observed in Alien Crossfire's Social Engineering screen, Gaians with all three sliders unlocked.
+const controls = #include('../default/ui/parts/game/popup/base_screen/energy');
+const slider_player = create_player(5);
+controls.player = slider_player;
+controls.game = {
+	event: (name, data) => {
+		test.assert(name == 'set_energy_allocation');
+		test.assert(data.player.id == slider_player.id);
+		const event = { caller: slider_player.id, data: data };
+		test.assert(error_of(event) == '', 'a slider emits a valid allocation');
+		set_energy_allocation.apply(event);
+	},
+};
+const click_slider = (category, change, expected) => {
+	controls.change_allocation(category, change);
+	test.assert(percents_of(slider_player) == expected, 'expected ' + expected + ', got ' + percents_of(slider_player));
+};
+click_slider('economy', 10, '60.0/40.0/0.0');
+click_slider('economy', 10, '70.0/30.0/0.0');
+click_slider('psych', 10, '70.0/20.0/10.0');
+click_slider('psych', 10, '70.0/10.0/20.0');
+click_slider('labs', 10, '60.0/20.0/20.0');
+click_slider('psych', 0 - 10, '60.0/30.0/10.0');
+click_slider('economy', 10, '70.0/20.0/10.0');
+click_slider('economy', 10, '80.0/10.0/10.0');
+click_slider('economy', 10, '90.0/0.0/10.0');
+click_slider('economy', 10, '100.0/0.0/0.0');
+click_slider('economy', 10, '100.0/0.0/0.0');
+click_slider('psych', 10, '90.0/0.0/10.0');
+click_slider('economy', 0 - 10, '80.0/0.0/20.0');
+click_slider('labs', 10, '70.0/10.0/20.0');
+click_slider('labs', 0 - 10, '80.0/0.0/20.0');
 
 // ---------------------------------------------------------------- apply and rollback
 
@@ -162,6 +197,16 @@ const split_of = (owner, energy) => {
 test.assert(split_of(create_player(3), 10) == '5/5/0', 'a base splits its energy 5/5/0 by default');
 test.assert(split_of(player, 10) == '1/1/8', 'a base uses its owner\'s allocation, got ' + split_of(player, 10));
 test.assert(split_of(other, 10) == '5/5/0', 'a base of another player is not affected, got ' + split_of(other, 10));
+
+// Alien Crossfire, Gaia's Landing on a Standard planet with two surplus energy.
+// Read the base's Energy column, before the Stockpile Energy bonus.
+const gaia = create_player(6);
+set_energy_allocation.apply(allocate(gaia, 6, 70, 30, 0));
+test.assert(split_of(gaia, 2) == '1/1/0', 'oracle output at 70/30/0');
+set_energy_allocation.apply(allocate(gaia, 6, 70, 10, 20));
+test.assert(split_of(gaia, 2) == '1/1/0', 'oracle output at 70/10/20');
+set_energy_allocation.apply(allocate(gaia, 6, 10, 90, 0));
+test.assert(split_of(gaia, 2) == '0/2/0', 'oracle output at 10/90/0');
 
 // the three shares always add up to the base's energy, whatever the rounding does
 const rounding = create_player(4);

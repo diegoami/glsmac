@@ -39,32 +39,33 @@ const get_pending_production = (base) => {
 
 const get_energy_allocation = (base) => {
 
-	const total_energy = base.get_intake().ENERGY - base.get_consumption().ENERGY;
+	const total_energy = #max(0, base.get_intake().ENERGY - base.get_consumption().ENERGY);
 
 	// the split is the owner's, 50 / 50 / 0 until they change it (set_energy_allocation)
 	const percents = energy_allocation.get_percents(base.get_owner());
-	const allocation_labs = percents.labs / 100.0;
-	const allocation_psych = percents.psych / 100.0;
+	const energy = #to_float(total_energy);
 
-	const result = {
+	// Alien Crossfire assigns the remainder to Labs after rounding Psych and
+	// Economy. The 0.4 rounding offset makes exact halves round down.
+	const psych = #floor((energy * percents.psych + 40.0) / 100.0);
+	const economy = #min(total_energy - psych, #floor((energy * percents.economy + 40.0) / 100.0));
+	return {
+		economy: {
+			allocation: percents.economy / 100.0,
+			value: economy,
+			bonus: 0,
+		},
 		labs: {
-			allocation: allocation_labs,
-			value: #round(#to_float(total_energy) * allocation_labs),
+			allocation: percents.labs / 100.0,
+			value: total_energy - psych - economy,
 			bonus: 0,
 		},
 		psych: {
-			allocation: allocation_psych,
-			value: #round(#to_float(total_energy) * allocation_psych),
+			allocation: percents.psych / 100.0,
+			value: psych,
 			bonus: 0,
 		},
 	};
-	result.economy = {
-		allocation: 1.0 - result.labs.allocation - result.psych.allocation,
-		value: total_energy - result.labs.value - result.psych.value,
-		bonus: 0,
-	};
-
-	return result;
 };
 
 const reset_nutrients = (game, base) => {

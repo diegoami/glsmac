@@ -1,5 +1,8 @@
 return {
 
+	// The base screen replaces parts of the bottom bar as soon as it opens.
+	no_sliding: true,
+
 	INTENT_COLORS: {
 		explore: '#588c2c',
 		build: '#e8d48c',

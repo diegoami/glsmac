@@ -270,7 +270,7 @@ return {
 			this.resize(data);
 		};
 
-		if (this.no_sliding) {
+		if (this.no_sliding || this.popup_def.no_sliding == true) {
 			f_done();
 		} else {
 			this.sliding_timer = this.p.ui.root.timer(this.sliding_interval, () => {
@@ -343,7 +343,7 @@ return {
 			this.sliding_timer = null;
 		};
 
-		if (this.no_sliding) {
+		if (this.no_sliding || this.popup_def.no_sliding == true) {
 			f_done();
 		} else {
 			this.sliding_timer = this.p.ui.root.timer(this.sliding_interval, () => {

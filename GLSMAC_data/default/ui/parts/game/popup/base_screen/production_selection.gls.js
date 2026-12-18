@@ -1,3 +1,5 @@
+const retooling = #include('../../../../../game/production_retooling');
+
 return {
 
 	ITEM_WIDTH: 132,
@@ -138,6 +140,8 @@ return {
 
 		this.selected_production = this.base.get_production().id;
 		this.pending_production = this.selected_production;
+		const game = this.p.game;
+		const year = game.get_year();
 
 		for (choice of production_choices) {
 
@@ -185,15 +189,13 @@ return {
 
 			let eta = '';
 			if (#is_defined(choice.cost)) {
-				let minerals_left = this.p.game.get('f_base_get_production_cost')(choice) - this.base.get('accumulated_minerals');
-				if (minerals_left < 0) {
-					minerals_left = 0;
-				}
-				const turns = #ceil(#to_float(minerals_left) / #to_float(data.minerals_per_turn));
-				if (turns != 1) {
-					eta = #to_string(turns) + ' turns';
+				const carried = retooling.get_preview_minerals(this.base, choice, year);
+				const minerals_left = #max(0.0, #to_float(game.get('f_base_get_production_cost')(choice)) - carried);
+				if (minerals_left > 0.0 && data.minerals_per_turn <= 0) {
+					eta = 'No Minerals';
 				} else {
-					eta = #to_string(turns) + ' turn';
+					const turns = minerals_left == 0.0 ? 0 : #ceil(minerals_left / #to_float(data.minerals_per_turn));
+					eta = #to_string(turns) + (turns == 1 ? ' turn' : ' turns');
 				}
 			} else if (id == 'STOCKPILE_ENERGY') {
 				eta = #to_string(#floor(#to_float(data.minerals_per_turn) / 2.0)) + ' Energy per turn';
